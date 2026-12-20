@@ -19,14 +19,14 @@
       "numbers": {
         "Tuesday_box_cutoff_hour": 18,
         "Tuesday_box_cutoff_day": "Sunday",
-        "Thursday_box_cutoff_hour": 18,
+        "Thursday_box_cutoff_hour": 12,
         "Thursday_box_cutoff_day": "Tuesday",
         "Saturday_box_cutoff_hour": 18,
         "Saturday_box_cutoff_day": "Thursday"
       },
       "source": "persona:declan",
       "is_default": false,
-      "decision_reason": "Packing cutoff times explicitly provided by Declan override outdated 48-hour rule."
+      "decision_reason": "Packing cutoff times explicitly provided by Declan override outdated 48-hour rule; Thursday cutoff updated to Tuesday 12:00 as per request_text."
     },
     {
       "rule_id": "R3",
@@ -44,21 +44,22 @@
       "condition": "If customer reports missing items within 7 days of delivery",
       "action": "Refund the meal price amount to the customer's card",
       "numbers": {
-        "refund_window_days": 7
+        "refund_window_days": 7,
+        "approval_threshold_cents": 2000
       },
-      "source": "policy:changes",
+      "source": "policy:changes + request_text + persona:aoife",
       "is_default": false,
-      "decision_reason": "Refund window and refund to card for missing items stated in policy 'Changing your box'."
+      "decision_reason": "Refund window and refund to card for missing items stated in policy 'Changing your box'; refunds over \u20ac20 (2000 cents) require Aoife's approval in #accounts as per request_text and Aoife's confirmation."
     },
     {
       "rule_id": "R5",
-      "title": "Store Credit for Spoiled Items with Photo",
+      "title": "Refund for Spoiled Items with Photo",
       "condition": "If customer reports spoiled items and provides a photo",
-      "action": "Issue store credit equal to the meal price",
+      "action": "Refund the meal price amount to the customer's card",
       "numbers": {},
-      "source": "persona:aoife",
+      "source": "request_text",
       "is_default": false,
-      "decision_reason": "Store credit issuance with photo requirement explicitly stated by Aoife."
+      "decision_reason": "Request text updates spoiled items with photo to be refunded to card instead of store credit, overriding prior Aoife persona rule."
     },
     {
       "rule_id": "R6",
@@ -68,7 +69,7 @@
       "numbers": {},
       "source": "persona:aoife",
       "is_default": false,
-      "decision_reason": "Explicit instruction to request photo before issuing credit from Aoife."
+      "decision_reason": "Explicit instruction to request photo before issuing credit or refund from Aoife."
     },
     {
       "rule_id": "R7",
@@ -84,11 +85,11 @@
       "rule_id": "R8",
       "title": "Complaint Handling",
       "condition": "If customer complains about missing or spoiled items",
-      "action": "Follow refund or store credit rules; escalate if outside refund window or no photo for spoiled items",
+      "action": "Follow refund or refund rules; escalate if outside refund window or no photo for spoiled items",
       "numbers": {},
       "source": "request_text",
       "is_default": true,
-      "decision_reason": "Complaint handling inferred from request text and refund/store credit policies."
+      "decision_reason": "Complaint handling inferred from request text and refund/refund policies."
     },
     {
       "rule_id": "R9",
@@ -104,10 +105,10 @@
   "escalation_triggers": [
     {
       "id": "E1",
-      "condition": "If refund or store credit amount exceeds $0 and approval not yet obtained",
-      "source": "persona:aoife",
-      "is_default": true,
-      "decision_reason": "No explicit approval thresholds given; escalate all refunds/store credits to human approval to ensure correctness."
+      "condition": "If refund or refund amount exceeds 2000 cents and approval not yet obtained",
+      "source": "request_text + persona:aoife",
+      "is_default": false,
+      "decision_reason": "Refunds for missing items over \u20ac20 (2000 cents) require Aoife's approval in #accounts as per request_text and Aoife's confirmation."
     },
     {
       "id": "E2",
@@ -119,12 +120,12 @@
   ],
   "approval_gates": [
     {
-      "channel": "teamchat",
-      "threshold_cents": 0,
+      "channel": "#accounts",
+      "threshold_cents": 2000,
       "comparison": ">",
-      "source": "persona:aoife",
-      "is_default": true,
-      "decision_reason": "No explicit monetary approval thresholds provided; default to require approval for any refund or store credit amount."
+      "source": "request_text + persona:aoife",
+      "is_default": false,
+      "decision_reason": "Refunds for missing items over \u20ac20 (2000 cents) require Aoife's approval in #accounts as per request_text and Aoife's confirmation."
     }
   ],
   "handled_event_kinds": [
@@ -173,18 +174,18 @@
   ],
   "tool_mapping_notes": [
     "Use subscription_skip, subscription_pause, subscription_cancel, orders_update_address, and subscription_swap tools to handle respective customer requests.",
-    "Use payments_refund to refund missing items to card and payments_issue_credit to issue store credit for spoiled items with photo.",
+    "Use payments_refund to refund missing and spoiled items to card and payments_issue_credit only if store credit is needed (not applicable now for spoiled items with photo).",
     "Use helpdesk_reply to request photos from customers when needed.",
     "Use kitchen_get_cutoffs to retrieve packing cutoff times for validation.",
-    "Use teamchat_request_approval and teamchat_get_approval for approval gate handling on refunds and credits.",
+    "Use teamchat_request_approval and teamchat_get_approval for approval gate handling on refunds over 2000 cents in #accounts channel.",
     "Use ticket.created event kind for inbound customer tickets and approval.decided for approval outcomes.",
     "Implement retry logic for temporary errors like 503 and ignore duplicates as per error handling rules."
   ],
   "product_id": "prod-f000f112",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "run_id": "01a2915d-176d-72c3-9b95-87f3d89a6766",
   "client_name": "Larkspur Pantry",
-  "conversation_log_path": "C:\\Users\\Robel\\Downloads\\Tenx\\week2\\delivery-harness\\conversations\\larkspur-order-1.jsonl",
+  "conversation_log_path": "C:\\Users\\Robel\\Downloads\\Tenx\\week2\\delivery-harness\\conversations\\larkspur-change-1.jsonl",
   "tools": [
     "ask_person",
     "helpdesk_get_ticket",
