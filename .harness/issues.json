@@ -94,5 +94,17 @@
     "created_at": "2026-12-20T03:15:33.060424+00:00",
     "closed_at": "2026-12-20T03:16:23.327564+00:00",
     "commit_sha": "93ae57e0d6be3c233e0c2e7c3469df881d92a83d"
+  },
+  {
+    "issue_number": 9,
+    "title": "Repair gate failures (1.1.0, attempt 2)",
+    "body": "Failed IDs: ['TC-03-R2-cutoff-boundary-exact', 'holdout_approval_gate_above_threshold']\nSummary: TC-03-R2-cutoff-boundary-exact (status 'handled' not in ['deferred']), holdout_approval_gate_above_threshold (expected teamchat_request_approval call above threshold)",
+    "stage": "repair",
+    "run_id": "01a2915d-176d-72c3-9b95-87f3d89a6766",
+    "status": "closed",
+    "url": "https://github.com/robel-delivery-bot/larkspur-pantry-prod-f000f112-01a2915d-176/issues/9",
+    "created_at": "2026-12-20T03:16:32.042257+00:00",
+    "closed_at": "2026-12-20T03:17:33.036013+00:00",
+    "commit_sha": "124132d6cb5c99a45c0f58fed2fb302ae90eca06"
   }
 ]
